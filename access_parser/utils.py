@@ -62,6 +62,9 @@ def mdb_date_to_readable(double_time):
         dtime_bytes = struct.pack("Q", double_time)
 
         dtime_double = struct.unpack('<d', dtime_bytes)[0]
+        # An empty date can be stored as NaN (issue #46)
+        if math.isnan(dtime_double):
+            return "(Empty Date)"
         dtime_frac, dtime_whole = math.modf(dtime_double)
         dtime = (ACCESS_EPOCH + timedelta(days=dtime_whole) + timedelta(days=dtime_frac))
         if dtime == ACCESS_EPOCH:
